@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+/screenshots/
+demo/report.json
+config.json
+telegram_config.json
+.claude/
+.cursor/
+.vscode/
+.idea/
