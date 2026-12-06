@@ -1,0 +1,11 @@
+{
+  "popup_closers": ["got_it"],
+  "steps": [
+    {"name": "open uploader",  "template": "new_upload", "required": true, "region": [700, 60, 400, 120]},
+    {"name": "choose video",   "template": "opt_video",  "required": true},
+    {"name": "next",           "template": "next_btn",   "required": true},
+    {"name": "audience",       "template": "aud_world",  "required": true, "attempts": 3, "retries": 3},
+    {"name": "publish",        "template": "publish",    "required": true},
+    {"name": "confirm done",   "template": "done_check", "required": true, "click": false, "wait_after": 0}
+  ]
+}
