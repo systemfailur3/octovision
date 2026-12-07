@@ -144,3 +144,27 @@ def test_dimmed_match_is_rejected(env):
 
     lenient = TemplateMatcher(matcher.dir, min_brightness=0)
     assert lenient.match(dark, "ok_btn", 0.9).found
+
+
+def test_capture_saves_a_template_the_matcher_finds(tmp_path):
+    from octovision.__main__ import capture_template
+
+    screen, _ = make_screen({"save_btn": (200, 120)})
+    path = capture_template(screen, (200, 120, 60, 30), tmp_path, "save_btn")
+    assert path.exists()
+    m = TemplateMatcher(tmp_path).match(screen, "save_btn", 0.9)
+    assert m.found and (m.x, m.y) == (230, 135)
+
+
+def test_capture_refuses_bad_regions_and_overwrites(tmp_path):
+    from octovision.__main__ import capture_template
+
+    screen, _ = make_screen({"a": (10, 10)})
+    with pytest.raises(ValueError):
+        capture_template(screen, (580, 10, 60, 30), tmp_path, "edge")
+    with pytest.raises(ValueError):
+        capture_template(screen, (10, 10, 0, 30), tmp_path, "empty")
+    capture_template(screen, (10, 10, 60, 30), tmp_path, "a")
+    with pytest.raises(FileExistsError):
+        capture_template(screen, (10, 10, 60, 30), tmp_path, "a")
+    capture_template(screen, (10, 10, 60, 30), tmp_path, "a", force=True)

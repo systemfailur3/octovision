@@ -70,6 +70,17 @@ This picture is the output of `check`, which you run on a screenshot before trus
 python -m octovision --templates demo/templates check demo/flow.json screen.png --annotate out.png
 ```
 
+## Capturing templates
+
+Cut a template straight from the screen instead of cropping screenshots by hand:
+
+```bash
+python -m octovision --templates my_templates capture publish_btn --delay 3   # drag a box, Enter to save
+python -m octovision --templates my_templates capture publish_btn --from screen.png --region 812 64 120 40
+```
+
+It refuses regions outside the screenshot and won't overwrite an existing template without `--force`.
+
 ## Run it
 
 ```bash
@@ -77,7 +88,7 @@ pip install -r requirements-dev.txt
 python -m playwright install chromium
 
 python demo/make_demo.py      # rebuilds templates, runs the demo, writes docs/demo.gif
-pytest                        # 17 tests, including the browser end-to-end run
+pytest                        # 19 tests, including the browser end-to-end run
 ```
 
 On a real desktop:

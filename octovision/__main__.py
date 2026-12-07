@@ -54,6 +54,50 @@ def cmd_check(args) -> int:
     return 0 if all(m.found for m in results) else 1
 
 
+def capture_template(shot, region, out_dir: str | Path, name: str, force: bool = False) -> Path:
+    """Cut `region` (x, y, w, h) out of a screenshot and save it as <out_dir>/<name>.png."""
+    x, y, w, h = (int(v) for v in region)
+    if w <= 0 or h <= 0:
+        raise ValueError("empty selection")
+    H, W = shot.shape[:2]
+    if x < 0 or y < 0 or x + w > W or y + h > H:
+        raise ValueError(f"region {region} is outside the {W}x{H} screenshot")
+    path = Path(out_dir) / f"{name}.png"
+    if path.exists() and not force:
+        raise FileExistsError(f"{path} already exists, use --force to overwrite")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(path), shot[y:y + h, x:x + w])
+    return path
+
+
+def cmd_capture(args) -> int:
+    """Save a template: from a screenshot file or the live screen, region given or selected with the mouse."""
+    if args.source:
+        shot = cv2.imread(args.source)
+        if shot is None:
+            print(f"cannot read {args.source}")
+            return 2
+    else:
+        if args.delay:
+            print(f"capturing the screen in {args.delay} s...")
+            import time
+            time.sleep(args.delay)
+        shot = DesktopScreen().grab()
+
+    region = args.region
+    if region is None:
+        # drag a rectangle, Enter or Space to confirm, c to cancel
+        region = cv2.selectROI(f"select {args.name}", shot, showCrosshair=True)
+        cv2.destroyAllWindows()
+    try:
+        path = capture_template(shot, region, args.templates, args.name, args.force)
+    except (ValueError, FileExistsError) as e:
+        print(e)
+        return 1
+    print(f"saved {path} ({int(region[2])}x{int(region[3])})")
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser(prog="octovision")
     p.add_argument("--templates", default="templates")
@@ -71,6 +115,14 @@ def main() -> int:
     c.add_argument("screenshot")
     c.add_argument("--annotate", help="save the screenshot with match boxes drawn on it")
     c.set_defaults(fn=cmd_check)
+
+    k = sub.add_parser("capture", help="save a region of the screen as a template")
+    k.add_argument("name", help="template name, saved as <templates>/<name>.png")
+    k.add_argument("--from", dest="source", help="cut from this screenshot instead of the live screen")
+    k.add_argument("--region", type=int, nargs=4, metavar=("X", "Y", "W", "H"), help="skip the mouse selection")
+    k.add_argument("--delay", type=float, default=0, help="wait before grabbing the live screen")
+    k.add_argument("--force", action="store_true", help="overwrite an existing template")
+    k.set_defaults(fn=cmd_capture)
 
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
