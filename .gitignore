@@ -8,7 +8,5 @@ __pycache__/
 demo/report.json
 config.json
 telegram_config.json
-.claude/
-.cursor/
 .vscode/
 .idea/
