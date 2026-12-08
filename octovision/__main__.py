@@ -119,7 +119,8 @@ def main() -> int:
     k = sub.add_parser("capture", help="save a region of the screen as a template")
     k.add_argument("name", help="template name, saved as <templates>/<name>.png")
     k.add_argument("--from", dest="source", help="cut from this screenshot instead of the live screen")
-    k.add_argument("--region", type=int, nargs=4, metavar=("X", "Y", "W", "H"), help="skip the mouse selection")
+    k.add_argument("--region", type=int, nargs=4, metavar=("X", "Y", "W", "H"),
+                   help="skip the mouse selection")
     k.add_argument("--delay", type=float, default=0, help="wait before grabbing the live screen")
     k.add_argument("--force", action="store_true", help="overwrite an existing template")
     k.set_defaults(fn=cmd_capture)
